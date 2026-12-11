@@ -1,0 +1,303 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Froggie Arcade</title>
+  <style>
+    :root {
+      --bg: #10150f;
+      --panel: #1b261a;
+      --green: #9bf45b;
+      --lime: #d2ff75;
+      --cream: #f2f5d5;
+      --muted: #a9b59a;
+      --line: #344630;
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      min-height: 100vh;
+      color: var(--cream);
+      background: radial-gradient(ellipse at 50% 0%, #263c20 0, transparent 55%), var(--bg);
+      font-family: system-ui, sans-serif;
+    }
+
+    header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      padding: 18px clamp(18px, 5vw, 64px);
+      border-bottom: 1px solid var(--line);
+      background: #111910dd;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      color: var(--lime);
+      font-size: 1.2rem;
+      font-weight: 900;
+      letter-spacing: .04em;
+      text-transform: uppercase;
+    }
+
+    .frog {
+      display: grid;
+      width: 40px;
+      height: 40px;
+      place-items: center;
+      border: 2px solid var(--green);
+      border-radius: 12px;
+      background: #283c20;
+      font-size: 23px;
+    }
+
+    .status { color: var(--muted); font-size: .85rem; }
+
+    main {
+      width: min(1100px, 90vw);
+      margin: 38px auto 60px;
+    }
+
+    .hero {
+      padding: clamp(24px, 5vw, 48px);
+      border: 1px solid var(--line);
+      border-radius: 20px;
+      background: linear-gradient(135deg, #22351f, #172218);
+      box-shadow: 0 12px 35px #0005;
+    }
+
+    .eyebrow {
+      margin: 0 0 12px;
+      color: var(--green);
+      font-size: .8rem;
+      font-weight: 800;
+      letter-spacing: .16em;
+      text-transform: uppercase;
+    }
+
+    h1 {
+      margin: 0;
+      color: var(--cream);
+      font-size: clamp(2.5rem, 8vw, 5rem);
+      line-height: .95;
+      letter-spacing: -.06em;
+      text-transform: uppercase;
+    }
+
+    .hero p {
+      max-width: 540px;
+      margin: 18px 0 0;
+      color: var(--muted);
+      line-height: 1.6;
+    }
+
+    .section-heading {
+      display: flex;
+      align-items: end;
+      justify-content: space-between;
+      gap: 16px;
+      margin: 38px 0 16px;
+    }
+
+    .section-heading h2 {
+      margin: 0;
+      font-size: 1.25rem;
+      text-transform: uppercase;
+    }
+
+    .section-heading span { color: var(--muted); font-size: .9rem; }
+
+    .games {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+      gap: 16px;
+    }
+
+    .game-card {
+      min-height: 170px;
+      padding: 20px;
+      border: 1px solid var(--line);
+      border-radius: 16px;
+      background: var(--panel);
+      color: var(--cream);
+      text-align: left;
+      cursor: pointer;
+      transition: transform .15s ease, border-color .15s ease, background .15s ease;
+    }
+
+    .game-card:hover, .game-card:focus-visible {
+      transform: translateY(-4px);
+      border-color: var(--green);
+      background: #243420;
+      outline: none;
+    }
+
+    .game-icon {
+      display: grid;
+      width: 46px;
+      height: 46px;
+      margin-bottom: 20px;
+      place-items: center;
+      border-radius: 13px;
+      background: #2d4725;
+      font-size: 24px;
+    }
+
+    .game-card strong {
+      display: block;
+      font-size: 1.2rem;
+      text-transform: uppercase;
+    }
+
+    .game-card small {
+      display: block;
+      margin-top: 6px;
+      color: var(--muted);
+    }
+
+    #player {
+      display: none;
+      margin-top: 34px;
+      padding: 12px;
+      border: 1px solid var(--line);
+      border-radius: 16px;
+      background: var(--panel);
+      box-shadow: 0 12px 35px #0005;
+    }
+
+    #player.active { display: block; }
+
+    .player-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 2px 2px 12px;
+    }
+
+    #game-title {
+      color: var(--lime);
+      font-weight: 800;
+      text-transform: uppercase;
+    }
+
+    .close-button {
+      padding: 8px 12px;
+      border: 1px solid var(--line);
+      border-radius: 9px;
+      background: #263421;
+      color: var(--cream);
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .close-button:hover { border-color: var(--green); }
+
+    iframe {
+      display: block;
+      width: 100%;
+      height: min(75vh, 800px);
+      border: 1px solid var(--line);
+      border-radius: 10px;
+      background: #000;
+    }
+
+    footer {
+      padding: 22px;
+      border-top: 1px solid var(--line);
+      color: var(--muted);
+      text-align: center;
+      font-size: .85rem;
+    }
+  </style>
+</head>
+
+<body>
+  <header>
+    <div class="brand">
+      <span class="frog" aria-hidden="true">🐸</span>
+      <span>Froggie Arcade</span>
+    </div>
+    <div class="status">Pick a game and play</div>
+  </header>
+
+  <main>
+    <section class="hero">
+      <p class="eyebrow">Welcome to the arcade</p>
+      <h1>Hop in<br>and play.</h1>
+      <p>Choose a game from the collection below. Your selected game will open right here.</p>
+    </section>
+
+    <section aria-labelledby="games-heading">
+      <div class="section-heading">
+        <h2 id="games-heading">Game collection</h2>
+        <span>5 games</span>
+      </div>
+
+      <div class="games">
+        <button class="game-card" onclick="openGame('games/snowrider.html', 'Snow Rider')">
+          <span class="game-icon" aria-hidden="true">🏂</span>
+          <strong>Snow Rider</strong>
+          <small>Slide into the action</small>
+        </button>
+
+        <button class="game-card" onclick="openGame('games/ragdollhit.html', 'Ragdoll Hit')">
+          <span class="game-icon" aria-hidden="true">🎯</span>
+          <strong>Ragdoll Hit</strong>
+          <small>Jump into the fun</small>
+        </button>
+
+        <button class="game-card" onclick="openGame('games/bitlife.html', 'BitLife')">
+          <span class="game-icon" aria-hidden="true">🌟</span>
+          <strong>BitLife</strong>
+          <small>Make your choices</small>
+        </button>
+
+        <button class="game-card" onclick="openGame('games/ovo.html', 'OvO')">
+          <span class="game-icon" aria-hidden="true">🏃</span>
+          <strong>OvO</strong>
+          <small>Run, jump, and dodge</small>
+        </button>
+
+        <button class="game-card" onclick="openGame('games/neondodge.html', 'Neon Dodge')">
+          <span class="game-icon" aria-hidden="true">⚡</span>
+          <strong>Neon Dodge</strong>
+          <small>Dodge the neon obstacles</small>
+        </button>
+      </div>
+    </section>
+
+    <section id="player" aria-label="Game player">
+      <div class="player-bar">
+        <span id="game-title">Selected game</span>
+        <button class="close-button" onclick="closeGame()">Close game</button>
+      </div>
+      <iframe id="game-frame" title="Selected game" src="about:blank" allowfullscreen></iframe>
+    </section>
+  </main>
+
+  <footer>Froggie Arcade · Choose a game and have fun</footer>
+
+  <script>
+    function openGame(path, title) {
+      document.getElementById('game-title').textContent = title;
+      document.getElementById('game-frame').src = path;
+
+      const player = document.getElementById('player');
+      player.classList.add('active');
+      player.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    }
+
+    function closeGame() {
+      document.getElementById('game-frame').src = 'about:blank';
+      document.getElementById('player').classList.remove('active');
+    }
+  </script>
+</body>
+</html>
