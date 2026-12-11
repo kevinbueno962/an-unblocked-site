@@ -1,0 +1,159 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Neon Dodge</title>
+  <style>
+    * { box-sizing: border-box; }
+    html, body {
+      width: 100%;
+      height: 100%;
+      margin: 0;
+      overflow: hidden;
+      background: #080b16;
+      color: white;
+      font: 16px system-ui, sans-serif;
+    }
+    body { display: grid; place-items: center; }
+    .game { width: min(100%, 720px); padding: 12px; text-align: center; }
+    canvas {
+      display: block;
+      width: 100%;
+      height: min(70vh, 560px);
+      background: #10162a;
+      border: 2px solid #33406b;
+      border-radius: 12px;
+      touch-action: none;
+    }
+    .help { color: #bac4e5; }
+    button {
+      background: #7562f6;
+      color: white;
+      border: 0;
+      border-radius: 8px;
+      padding: 9px 15px;
+      font: inherit;
+      cursor: pointer;
+    }
+  </style>
+</head>
+<body>
+  <main class="game">
+    <h1>Neon Dodge</h1>
+    <p id="status">Move with ← → or A/D. On touch screens, drag your player.</p>
+    <canvas id="canvas" width="720" height="520" aria-label="Neon Dodge game"></canvas>
+    <p class="help">Avoid the falling blocks. Press Space or tap Restart to play again.</p>
+    <button id="restart">Restart</button>
+  </main>
+
+  <script>
+    const canvas = document.querySelector("#canvas");
+    const ctx = canvas.getContext("2d");
+    const statusText = document.querySelector("#status");
+    const keys = new Set();
+
+    let player, blocks, score, lastTime, spawnTimer, gameOver;
+
+    function reset() {
+      player = { x: canvas.width / 2 - 18, y: canvas.height - 58, w: 36, h: 36, speed: 330 };
+      blocks = [];
+      score = 0;
+      lastTime = 0;
+      spawnTimer = 0;
+      gameOver = false;
+      statusText.textContent = "Move with ← → or A/D. On touch screens, drag your player.";
+      requestAnimationFrame(loop);
+    }
+
+    function addBlock() {
+      const size = 22 + Math.random() * 42;
+      blocks.push({
+        x: Math.random() * (canvas.width - size),
+        y: -size,
+        w: size,
+        h: size,
+        speed: 150 + Math.random() * 120 + score * 2
+      });
+    }
+
+    function loop(time) {
+      if (gameOver) return;
+      const dt = Math.min((time - (lastTime || time)) / 1000, 0.04);
+      lastTime = time;
+      score += dt;
+      spawnTimer += dt;
+
+      if (spawnTimer > Math.max(0.22, 0.8 - score * 0.012)) {
+        addBlock();
+        spawnTimer = 0;
+      }
+
+      if (keys.has("ArrowLeft") || keys.has("a")) player.x -= player.speed * dt;
+      if (keys.has("ArrowRight") || keys.has("d")) player.x += player.speed * dt;
+      player.x = Math.max(0, Math.min(canvas.width - player.w, player.x));
+
+      for (const block of blocks) block.y += block.speed * dt;
+      blocks = blocks.filter(block => block.y < canvas.height + block.h);
+
+      ctx.clearRect(0, 0, canvas.width, canvas.height);
+
+      ctx.fillStyle = "#b9a7ff";
+      ctx.shadowColor = "#8b70ff";
+      ctx.shadowBlur = 18;
+      ctx.fillRect(player.x, player.y, player.w, player.h);
+      ctx.shadowBlur = 0;
+
+      ctx.fillStyle = "#ff5478";
+      for (const block of blocks) {
+        ctx.fillRect(block.x, block.y, block.w, block.h);
+        const hit =
+          player.x < block.x + block.w &&
+          player.x + player.w > block.x &&
+          player.y < block.y + block.h &&
+          player.y + player.h > block.y;
+
+        if (hit) {
+          gameOver = true;
+          statusText.textContent = `Game over — you lasted ${Math.floor(score)} seconds. Press Restart to try again.`;
+          ctx.fillStyle = "rgba(0, 0, 0, 0.55)";
+          ctx.fillRect(0, 0, canvas.width, canvas.height);
+          ctx.fillStyle = "white";
+          ctx.font = "bold 38px system-ui";
+          ctx.textAlign = "center";
+          ctx.fillText("Game Over", canvas.width / 2, canvas.height / 2);
+          return;
+        }
+      }
+
+      ctx.fillStyle = "white";
+      ctx.font = "18px system-ui";
+      ctx.textAlign = "left";
+      ctx.fillText(`Time: ${Math.floor(score)}s`, 16, 28);
+
+      requestAnimationFrame(loop);
+    }
+
+    window.addEventListener("keydown", event => {
+      if (["ArrowLeft", "ArrowRight", " "].includes(event.key)) event.preventDefault();
+      keys.add(event.key);
+      if (event.key === " " && gameOver) reset();
+    });
+    window.addEventListener("keyup", event => keys.delete(event.key));
+
+    function moveToPointer(event) {
+      const rect = canvas.getBoundingClientRect();
+      const scaleX = canvas.width / rect.width;
+      player.x = (event.clientX - rect.left) * scaleX - player.w / 2;
+      player.x = Math.max(0, Math.min(canvas.width - player.w, player.x));
+    }
+    canvas.addEventListener("pointerdown", moveToPointer);
+    canvas.addEventListener("pointermove", event => {
+      if (event.buttons) moveToPointer(event);
+    });
+
+    document.querySelector("#restart").addEventListener("click", reset);
+    reset();
+  </script>
+</body>
+</html>
